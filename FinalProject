@@ -1,0 +1,188 @@
+import javax.swing.*;
+import java.awt.*;
+import java.util.LinkedList;
+
+public class ToDoListUI extends JFrame {
+
+    // LinkedList to store tasks
+    private LinkedList<Task> tasks = new LinkedList<>();
+
+    // UI components
+    private JTextField taskField;
+    private JTextArea taskArea;
+    private JLabel statusLabel;
+
+    // Task inner class
+    private class Task {
+        String description;
+        boolean completed;
+
+        Task(String description) {
+            this.description = description;
+            this.completed = false;
+        }
+
+        @Override
+        public String toString() {
+            return description + (completed ? " [Completed]" : " [Pending]");
+        }
+    }
+
+    public ToDoListUI() {
+        setTitle("To-Do List Application");
+        setSize(500, 420);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        // ===== TITLE =====
+        JLabel titleLabel = new JLabel("To-Do List Application", JLabel.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        mainPanel.add(titleLabel, BorderLayout.NORTH);
+
+        // ===== CENTER PANEL =====
+        JPanel centerPanel = new JPanel(new BorderLayout(5, 5));
+
+        JPanel inputPanel = new JPanel(new FlowLayout());
+        JLabel taskLabel = new JLabel("Task Description:");
+        taskField = new JTextField(20);
+        inputPanel.add(taskLabel);
+        inputPanel.add(taskField);
+
+        centerPanel.add(inputPanel, BorderLayout.NORTH);
+
+        taskArea = new JTextArea(10, 35);
+        taskArea.setEditable(false);
+        taskArea.setBorder(BorderFactory.createTitledBorder("Task List"));
+        JScrollPane scrollPane = new JScrollPane(taskArea);
+        centerPanel.add(scrollPane, BorderLayout.CENTER);
+
+        mainPanel.add(centerPanel, BorderLayout.CENTER);
+
+        // ===== BUTTONS =====
+        JPanel buttonPanel = new JPanel(new GridLayout(2, 3, 5, 5));
+
+        JButton addButton = new JButton("Add Task");
+        JButton viewButton = new JButton("View Completed Tasks");
+        JButton completeButton = new JButton("Mark as Completed");
+        JButton removeButton = new JButton("Remove Task");
+        JButton exitButton = new JButton("Exit");
+
+        buttonPanel.add(addButton);
+        buttonPanel.add(viewButton);
+        buttonPanel.add(completeButton);
+        buttonPanel.add(removeButton);
+        buttonPanel.add(exitButton);
+
+        // ===== STATUS =====
+        statusLabel = new JLabel("Status: Ready", JLabel.CENTER);
+
+        JPanel bottomPanel = new JPanel(new BorderLayout(5, 5));
+        bottomPanel.add(buttonPanel, BorderLayout.CENTER);
+        bottomPanel.add(statusLabel, BorderLayout.SOUTH);
+
+        mainPanel.add(bottomPanel, BorderLayout.SOUTH);
+
+        add(mainPanel);
+
+        // ===== BUTTON ACTIONS =====
+        addButton.addActionListener(e -> addTask());
+        viewButton.addActionListener(e -> showCompletedTasksWindow());
+        completeButton.addActionListener(e -> markCompleted());
+        removeButton.addActionListener(e -> removeTask());
+        exitButton.addActionListener(e -> System.exit(0));
+    }
+
+    // Add task
+    private void addTask() {
+        String text = taskField.getText().trim();
+        if (text.isEmpty()) {
+            statusLabel.setText("Status: Please enter a task description.");
+            return;
+        }
+        tasks.add(new Task(text));
+        taskField.setText("");
+        statusLabel.setText("Status: Task added successfully.");
+        updateTaskDisplay();
+    }
+
+    // Display all tasks in main window
+    private void updateTaskDisplay() {
+        taskArea.setText("");
+        if (tasks.isEmpty()) {
+            taskArea.setText("No tasks available.");
+            return;
+        }
+        for (int i = 0; i < tasks.size(); i++) {
+            taskArea.append((i + 1) + ". " + tasks.get(i) + "\n");
+        }
+    }
+
+    // Show completed tasks in a new window
+    private void showCompletedTasksWindow() {
+        JFrame completedFrame = new JFrame("Completed Tasks");
+        completedFrame.setSize(400, 300);
+        completedFrame.setLocationRelativeTo(this);
+
+        JTextArea completedArea = new JTextArea();
+        completedArea.setEditable(false);
+        completedArea.setBorder(BorderFactory.createTitledBorder("Completed Tasks"));
+
+        boolean hasCompleted = false;
+        int count = 1;
+        for (Task task : tasks) {
+            if (task.completed) {
+                completedArea.append(count + ". " + task.description + "\n");
+                hasCompleted = true;
+                count++;
+            }
+        }
+
+        if (!hasCompleted) {
+            completedArea.setText("No completed tasks yet.");
+        }
+
+        completedFrame.add(new JScrollPane(completedArea));
+        completedFrame.setVisible(true);
+    }
+
+    // Mark task as completed
+    private void markCompleted() {
+        if (tasks.isEmpty()) {
+            statusLabel.setText("Status: No tasks to complete.");
+            return;
+        }
+        String input = JOptionPane.showInputDialog(this, "Enter task number to mark as completed:");
+        try {
+            int index = Integer.parseInt(input) - 1;
+            tasks.get(index).completed = true;
+            statusLabel.setText("Status: Task marked as completed.");
+            updateTaskDisplay();
+        } catch (Exception e) {
+            statusLabel.setText("Status: Invalid task number.");
+        }
+    }
+
+    // Remove task
+    private void removeTask() {
+        if (tasks.isEmpty()) {
+            statusLabel.setText("Status: No tasks to remove.");
+            return;
+        }
+        String input = JOptionPane.showInputDialog(this, "Enter task number to remove:");
+        try {
+            int index = Integer.parseInt(input) - 1;
+            tasks.remove(index);
+            statusLabel.setText("Status: Task removed successfully.");
+            updateTaskDisplay();
+        } catch (Exception e) {
+            statusLabel.setText("Status: Invalid task number.");
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new ToDoListUI().setVisible(true));
+    }
+}
